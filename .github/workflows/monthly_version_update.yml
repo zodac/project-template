@@ -1,0 +1,76 @@
+name: Monthly Dependency Update
+
+# A scaffold: it does nothing until the project has a .github/scripts/update_dependency_versions.sh. From then on it
+# runs that script, lints the result, and only then pushes it to main. Add the project's own build and tests to the
+# "Prove" step.
+#
+# Needs the organisation's GH_INTEGRATION_APP_CLIENT_ID variable and APP_PRIVATE_KEY secret. The App's token may push
+# workflow changes, and its push starts the other workflows; GITHUB_TOKEN can do neither.
+on:
+  schedule:
+    # 03:00 UTC on the 2nd of every month: the day after ai-sandbox releases its own update
+    - cron: "0 3 2 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: monthly-version-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: main
+          submodules: true
+          persist-credentials: false
+
+      - name: Update all dependency versions
+        id: update
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # read-only: raises the API rate limit
+        run: |
+          changed=false
+          if [ -f .github/scripts/update_dependency_versions.sh ]; then
+            .github/scripts/update_dependency_versions.sh
+            if [ -n "$(git status --porcelain)" ]; then changed=true; fi
+          else
+            echo "::notice::No .github/scripts/update_dependency_versions.sh yet, so nothing was updated"
+          fi
+          echo "changed=${changed}" >> "${GITHUB_OUTPUT}"
+
+      - name: Prove the new versions
+        if: steps.update.outputs.changed == 'true'
+        run: |
+          .github/scripts/lint_workflows.sh
+          .github/scripts/lint_shell_scripts.sh
+          .github/scripts/lint_dockerfiles.sh
+          .github/scripts/lint_markdown.sh
+
+      - name: Commit changes
+        if: steps.update.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add -A
+          git commit -m "[CI] Updating dependency versions"
+
+      - name: Generate GitHub App token
+        if: steps.update.outputs.changed == 'true'
+        id: app-token
+        uses: actions/create-github-app-token@v3.5.0
+        with:
+          client-id: ${{ vars.GH_INTEGRATION_APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+
+      - name: Push changes
+        if: steps.update.outputs.changed == 'true'
+        env:
+          APP_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: git push "https://x-access-token:${APP_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main

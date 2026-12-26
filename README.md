@@ -1,0 +1,40 @@
+# project-template
+
+<!-- BEGIN TEMPLATE: removed from a new repository by its setup -->
+The starting point for a new [zodac](https://github.com/zodac) repository.
+
+## Creating a repository
+
+1. Select **Use this template** on GitHub, or run:
+
+   ```bash
+   gh repo create zodac/<name> --public --template zodac/project-template
+   ```
+
+2. Wait for the **Set up new repository** workflow. It moves the submodules to their newest releases, runs a fresh
+   `ai-sandbox/sandbox.sh init`, puts the new name in `README.md` and `.claude/CLAUDE.md`, commits that, and removes itself.
+   If it did not start by itself, run it from the **Actions** tab.
+3. Clone it, with its submodules:
+
+   ```bash
+   git clone --recurse-submodules git@github.com:zodac/<name>.git
+   ```
+
+The workflow needs the organisation's `GH_INTEGRATION_APP_CLIENT_ID` variable and `APP_PRIVATE_KEY` secret. In a repository that
+cannot read them, clone it, run `.github/scripts/setup_new_repository.sh`, then review, commit and push the result.
+<!-- END TEMPLATE -->
+
+TODO: what this project is, and who it is for.
+
+## Development
+
+Clone with `--recurse-submodules`, or run `git submodule update --init` in an existing clone.
+
+| Path | Contents |
+| ---- | -------- |
+| `ai-sandbox/` | The Docker sandbox that Claude Code runs in (submodule) |
+| `ai-sandbox-configuration/` | This project's sandbox settings and toolchains |
+| `code-quality-config/` | The shared lint rules (submodule) |
+| `.github/scripts/lint_*.sh` | The linters, each run from its Docker image |
+
+Start the sandbox with the `Claude Sandbox` run configuration in IntelliJ, or with `ai-sandbox/sandbox.sh`.

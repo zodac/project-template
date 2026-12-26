@@ -1,0 +1,52 @@
+name: Set up new repository
+
+# Finishes a repository created from zodac/project-template (.github/scripts/setup_new_repository.sh), on its first
+# push: the one GitHub makes when it copies the template. It then removes itself, so it runs once. If GitHub did not
+# start it, run it by hand from the Actions tab.
+#
+# Needs the organisation's GH_INTEGRATION_APP_CLIENT_ID variable and APP_PRIVATE_KEY secret: GITHUB_TOKEN may not push
+# a change to a workflow, and this one is deleted. Without them, run the script in a clone instead.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: setup-new-repository
+  cancel-in-progress: false
+
+jobs:
+  setup:
+    if: github.event.repository.name != 'project-template'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up the repository
+        run: .github/scripts/setup_new_repository.sh
+
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add -A
+          git commit -m "[CI] Set up the repository from project-template"
+
+      - name: Generate GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v3.5.0
+        with:
+          client-id: ${{ vars.GH_INTEGRATION_APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+
+      - name: Push changes
+        env:
+          APP_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: git push "https://x-access-token:${APP_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main
