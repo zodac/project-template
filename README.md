@@ -5,12 +5,8 @@ The starting point for a new [zodac](https://github.com/zodac) repository.
 
 ## Creating a repository
 
-1. Select **Use this template** on GitHub, or run:
-
-   ```bash
-   gh repo create zodac/<name> --public --template zodac/project-template
-   ```
-
+1. Open <https://github.com/new>, choose `zodac/project-template` as the template, and SHA-256 as the hash algorithm (it can't be
+   changed later).
 2. Wait for the **Set up new repository** workflow. It moves the submodules to their newest releases, runs a fresh
    `ai-sandbox/sandbox.sh init`, puts the new name in `README.md` and `.claude/CLAUDE.md`, commits that, and removes itself.
    If it did not start by itself, run it from the **Actions** tab.
