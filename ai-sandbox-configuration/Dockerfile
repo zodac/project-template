@@ -14,7 +14,7 @@
 #     the sandbox user uses `runuser -u dev -- ...`.
 #   - An ENV set here reaches the session as-is (no allow-list to update).
 
-ARG BASE_IMAGE
+ARG BASE_IMAGE=ai-sandbox-base:unset
 
 # ── Toolchain source stages (examples) ────────────────────────────────────────
 # FROM eclipse-temurin:25.0.4.1_1-jdk AS jdk
