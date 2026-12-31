@@ -70,5 +70,9 @@ sed -i '/^<!-- BEGIN TEMPLATE/,/^<!-- END TEMPLATE/d' README.md
 # The blank lines on both sides of the removed part are now next to each other
 sed -i '/^$/N;/^\n$/D' README.md
 
+# The new project's licence starts this year, not in the template's
+year="$(date +%Y)"
+sed -i -E "s/^(Copyright \(c\)) [0-9-]+ /\1 ${year} /" LICENSE
+
 rm -f .github/workflows/setup_new_repository.yml .github/scripts/setup_new_repository.sh
 echo "✅ ${name} is set up: review and commit the changes"
