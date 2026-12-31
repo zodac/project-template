@@ -1,0 +1,24 @@
+name: Lint
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7.0.1
+        with:
+          submodules: true
+          # The submodules' whole history, as only their newest commit can be fetched by itself: this repository's IDs are SHA-256, and theirs SHA-1
+          fetch-depth: 0
+
+      - name: Run the gate
+        run: .github/scripts/lint_and_tests.sh

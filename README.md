@@ -30,7 +30,9 @@ Clone with `--recurse-submodules`, or run `git submodule update --init` in an ex
 | ---- | -------- |
 | `ai-sandbox/` | The Docker sandbox that Claude Code runs in (submodule) |
 | `ai-sandbox-configuration/` | This project's sandbox settings and toolchains |
-| `code-quality-config/` | The shared lint rules (submodule) |
-| `.github/scripts/lint_*.sh` | The linters, each run from its Docker image |
+| `code-quality-config/` | The shared gate, version updater and lint rules (submodule) |
+| `code-quality-config-overrides/` | What this project adds to them |
+| `.github/scripts/lint_and_tests.sh` | The gate: every lint and test that applies, in Docker |
+| `.github/scripts/update_dependency_versions.sh` | Moves every pinned version. Runs monthly |
 
 Start the sandbox with the `Claude Sandbox` run configuration in IntelliJ, or with `ai-sandbox/sandbox.sh`.
