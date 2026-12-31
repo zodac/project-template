@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.7
+# syntax=docker/dockerfile:1.29
 # This project's layer of the sandbox image: the toolchains it needs on top of the shared base
 # (Debian 13, nested Docker, Node, git, gh, jq, python3 - see ai-sandbox/image/base/Dockerfile).
 # Claude Code and the sandbox scripts are added ABOVE this layer, so a Claude release never rebuilds
